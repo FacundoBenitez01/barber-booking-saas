@@ -15,6 +15,7 @@ const dateLabel=(v:string)=>new Date(v).toLocaleString('es-PY',{dateStyle:'full'
 const localDate=(d:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Asuncion',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)
 const BOOKING_START='2026-12-21'
 const bookingMinDate=()=>localDate(new Date())<BOOKING_START?BOOKING_START:localDate(new Date())
+const firstOpenBookingDate=()=>{const base=bookingMinDate().split('-').map(Number);const d=new Date(Date.UTC(base[0],base[1]-1,base[2]));while(d.getUTCDay()===0||d.getUTCDay()===1)d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
 
 export default function App(){
  const [path,setPath]=useState(window.location.pathname)
@@ -24,7 +25,7 @@ export default function App(){
 }
 function Booking(){
  const [services,setServices]=useState<Service[]>([]),[employees,setEmployees]=useState<Employee[]>([])
- const [serviceId,setServiceId]=useState(''),[employeeId,setEmployeeId]=useState(''),[date,setDate]=useState(bookingMinDate())
+ const [serviceId,setServiceId]=useState(''),[employeeId,setEmployeeId]=useState(''),[date,setDate]=useState(firstOpenBookingDate())
  const [slots,setSlots]=useState<Slot[]>([]),[slot,setSlot]=useState(''),[name,setName]=useState(''),[phone,setPhone]=useState('')
  const [receipt,setReceipt]=useState<Receipt|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const selectedService=services.find(s=>s.id===serviceId)
