@@ -15,7 +15,7 @@ const dateLabel=(v:string)=>new Date(v).toLocaleString('es-PY',{dateStyle:'full'
 const localDate=(d:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Asuncion',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)
 const BOOKING_START='2026-12-21'
 const bookingMinDate=()=>localDate(new Date())<BOOKING_START?BOOKING_START:localDate(new Date())
-const firstOpenBookingDate=()=>{const base=bookingMinDate().split('-').map(Number);const d=new Date(Date.UTC(base[0],base[1]-1,base[2]));while(d.getUTCDay()===0||d.getUTCDay()===1)d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
+const firstOpenBookingDate=()=>{const base=bookingMinDate().split('-').map(Number);const d=new Date(Date.UTC(base[0],base[1]-1,base[2]));while(d.getUTCDay()===0||(d.getUTCDay()===1&&d.toISOString().slice(0,10)!=='2026-12-21'))d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
 
 export default function App(){
  const [path,setPath]=useState(window.location.pathname)
@@ -62,7 +62,7 @@ function Booking(){
  <label>Nombre completo<input required minLength={2} value={name} onChange={e=>setName(e.target.value)} placeholder="Tu nombre"/></label>
  <label>Teléfono<input required minLength={6} value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+595 9XX XXX XXX"/></label>
  {error&&<p className="error">{error}</p>}<button className="primary" disabled={busy||!selectedService||!slot}>{busy?'Confirmando...':`Confirmar turno · ${selectedService?money(Number(selectedService.price)):''}`}</button><p className="fineprint"><ShieldCheck size={14}/> Confirmación automática · Sin crear una cuenta</p></form>}
- <footer>RINCÓN FOR MEN · MARTES A SÁBADO · 09:00 A 20:00</footer></main>
+ <footer>RINCÓN FOR MEN · LUNES 21/12 (EXCEPCIÓN) Y MARTES A SÁBADO · 09:00 A 20:00</footer></main>
 }
 function Admin({navigate}:{navigate:(to:string)=>void}){
  const [session,setSession]=useState<Session|null>(null),[ready,setReady]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState('');
