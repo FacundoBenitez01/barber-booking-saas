@@ -12,6 +12,7 @@ type Appointment = { id: string; client_id?:string; starts_at: string; ends_at: 
 type Client={id:string;full_name:string;phone:string;email?:string|null;notes?:string|null}
 type AdminService=Service & {description?:string|null;is_active:boolean}
 const SHOP='rincon-for-men'
+const MAXI_EMPLOYEE_ID='ec9afb2b-f292-4f14-aed0-6cb2ed8ceaab'
 const money=(n:number)=>new Intl.NumberFormat('es-PY',{maximumFractionDigits:0}).format(n)+' Gs.'
 const dateLabel=(v:string)=>new Date(v).toLocaleString('es-PY',{dateStyle:'full',timeStyle:'short'})
 const localDate=(d:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Asuncion',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)
@@ -26,8 +27,8 @@ export default function App(){
  return path.startsWith('/admin')?<Admin navigate={navigate}/>:<Booking/>
 }
 function Booking(){
- const [services,setServices]=useState<Service[]>([]),[employees,setEmployees]=useState<Employee[]>([])
- const [serviceId,setServiceId]=useState(''),[employeeId,setEmployeeId]=useState(''),[date,setDate]=useState(firstOpenBookingDate())
+ const [services,setServices]=useState<Service[]>([])
+ const [serviceId,setServiceId]=useState(''),[employeeId,setEmployeeId]=useState(MAXI_EMPLOYEE_ID),[date,setDate]=useState(firstOpenBookingDate())
  const [slots,setSlots]=useState<Slot[]>([]),[slot,setSlot]=useState(''),[name,setName]=useState(''),[phone,setPhone]=useState('')
  const [receipt,setReceipt]=useState<Receipt|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const selectedService=services.find(s=>s.id===serviceId)
@@ -35,11 +36,11 @@ function Booking(){
   if(!isSupabaseConfigured){setError('Falta configurar las variables de Supabase.');return}
   const {data:shop,error:se}=await supabase.from('barbershops').select('id').eq('slug',SHOP).eq('is_public',true).eq('is_active',true).maybeSingle()
   if(se||!shop){setError('La agenda todavía no está publicada. El administrador debe completar la configuración inicial.');return}
-  const [s,e]=await Promise.all([supabase.from('services').select('id,name,price,duration_minutes').eq('barbershop_id',shop.id).eq('is_active',true).order('price'),supabase.from('employees').select('id,full_name').eq('barbershop_id',shop.id).eq('is_active',true)])
+  const s=await supabase.from('services').select('id,name,price,duration_minutes').eq('barbershop_id',shop.id).eq('is_active',true).order('price')
   if(!alive)return
-  if(s.error||e.error){setError(s.error?.message||e.error?.message||'No se pudo cargar la agenda.');return}
-  const ss=(s.data||[]) as Service[],ee=(e.data||[]) as Employee[];setServices(ss);setEmployees(ee)
-  if(ss[0])setServiceId(ss[0].id);if(ee[0])setEmployeeId(ee[0].id)
+  if(s.error){setError(s.error.message||'No se pudo cargar la agenda.');return}
+  const ss=(s.data||[]) as Service[];setServices(ss)
+  setEmployeeId(MAXI_EMPLOYEE_ID);if(ss[0])setServiceId(ss[0].id)
  };void load();return()=>{alive=false}},[])
  useEffect(()=>{let alive=true;async function load(){
   setSlots([]);setSlot('');if(!serviceId||!employeeId||!date)return
