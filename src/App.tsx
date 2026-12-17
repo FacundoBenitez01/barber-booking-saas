@@ -53,7 +53,7 @@ function Booking(){
  <section className="hero"><span className="eyebrow">LUQUE · PARAGUAY</span><h1>Tu próximo corte,<br/><em>sin esperar.</em></h1><p>Elegí el servicio, encontrá tu horario y reservá en segundos.</p></section>
  {receipt?<section className="panel success-panel"><CheckCircle2 size={42}/><h2>¡Turno confirmado!</h2><p>Tu reserva quedó registrada correctamente.</p><div className="receipt"><b>{receipt.service_name}</b><span>{dateLabel(receipt.starts_at)}</span><strong>{money(Number(receipt.price))}</strong></div><button className="primary" onClick={()=>{setReceipt(null);setName('');setPhone('');setSlot('')}}>Hacer otra reserva</button></section>:
  <form className="panel booking-panel" onSubmit={reserve}><div className="section-heading"><span>01</span><div><h2>Elegí tu servicio</h2><p>Servicios disponibles</p></div></div>
- <div className="service-list">{services.map(s=><button type="button" key={s.id} className={`service-option ${serviceId===s.id?'selected':''}`} onClick={()=>setServiceId(s.id)}><Scissors size={19}/><span><b>{s.name}</b><small>{s.duration_minutes} minutos</small></span><strong>{money(Number(s.price))}</strong></button>)}</div>
+ <div className="service-list">{services.map(s=><button type="button" key={s.id} className={`service-option ${serviceId===s.id?'selected':''}`} onClick={()=>setServiceId(s.id)}><Scissors size={19}/><span><b>{s.name}</b><small>{(date==='2026-12-24'||date==='2026-12-31')?60:s.duration_minutes} minutos</small></span><strong>{money(Number(s.price))}</strong></button>)}</div>
  <div className="section-heading"><span>02</span><div><h2>Fecha y horario</h2><p>Elegí un turno disponible</p></div></div>
  <label>Fecha<input type="date" min={bookingMinDate()} max={localDate(new Date(Date.now()+90*86400000))} value={date} onChange={e=>setDate(e.target.value)}/></label>
  <label>Barbero<select value={employeeId} onChange={e=>setEmployeeId(e.target.value)}>{employees.map(x=><option key={x.id} value={x.id}>{x.full_name}</option>)}</select></label>
@@ -62,7 +62,7 @@ function Booking(){
  <label>Nombre completo<input required minLength={2} value={name} onChange={e=>setName(e.target.value)} placeholder="Tu nombre"/></label>
  <label>Teléfono<input required minLength={6} value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+595 9XX XXX XXX"/></label>
  {error&&<p className="error">{error}</p>}<button className="primary" disabled={busy||!selectedService||!slot}>{busy?'Confirmando...':`Confirmar turno · ${selectedService?money(Number(selectedService.price)):''}`}</button><p className="fineprint"><ShieldCheck size={14}/> Confirmación automática · Sin crear una cuenta</p></form>}
- <footer>RINCÓN FOR MEN · LUNES 21/12 (EXCEPCIÓN) Y MARTES A SÁBADO · 09:00 A 20:00</footer></main>
+ <footer>RINCÓN FOR MEN · 24 Y 31/12: 09:00 A 19:00 · TODOS LOS SERVICIOS 60 MIN</footer></main>
 }
 function Admin({navigate}:{navigate:(to:string)=>void}){
  const [session,setSession]=useState<Session|null>(null),[ready,setReady]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState('');
