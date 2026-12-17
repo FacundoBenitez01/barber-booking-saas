@@ -67,8 +67,15 @@ function Admin({navigate}:{navigate:(to:string)=>void}){
  useEffect(()=>{let mounted=true;supabase.auth.getSession().then(({data})=>{if(mounted){setSession(data.session);setReady(true)}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>setSession(next));return()=>{mounted=false;subscription.unsubscribe()}},[])
  useEffect(()=>{if(session)void loadDashboard()},[session])
  async function loadDashboard(){if(!session)return;setLoading(true);setError('')
-  const {data:shop,error:e}=await supabase.from('barbershops').select('id').eq('owner_id',session.user.id).maybeSingle()
-  if(e){setError(e.message);setLoading(false);return}if(!shop){setShopId('');setAppointments([]);setLoading(false);return}
+  const {data:owned,error:e}=await supabase.from('barbershops').select('id').eq('owner_id',session.user.id).maybeSingle()
+  if(e){setError(e.message);setLoading(false);return}
+  let shop=owned
+  if(!shop){
+   const {data:membership,error:me}=await supabase.from('shop_memberships').select('barbershop_id').eq('user_id',session.user.id).limit(1).maybeSingle()
+   if(me){setError(me.message);setLoading(false);return}
+   if(membership){const {data:memberShop,error:ms}=await supabase.from('barbershops').select('id').eq('id',membership.barbershop_id).maybeSingle();if(ms){setError(ms.message);setLoading(false);return}shop=memberShop}
+  }
+  if(!shop){setShopId('');setAppointments([]);setLoading(false);return}
   setShopId(shop.id);const {data,error:ae}=await supabase.from('appointments').select('id,starts_at,ends_at,status,client_name_snapshot,client_phone_snapshot,service_name_snapshot,price_snapshot').eq('barbershop_id',shop.id).gte('starts_at',new Date(Date.now()-86400000).toISOString()).order('starts_at')
   if(ae)setError(ae.message);else setAppointments((data||[]) as Appointment[]);setLoading(false)
  }
