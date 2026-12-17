@@ -13,6 +13,8 @@ const SHOP='rincon-for-men'
 const money=(n:number)=>new Intl.NumberFormat('es-PY',{maximumFractionDigits:0}).format(n)+' Gs.'
 const dateLabel=(v:string)=>new Date(v).toLocaleString('es-PY',{dateStyle:'full',timeStyle:'short'})
 const localDate=(d:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Asuncion',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)
+const BOOKING_START='2026-12-21'
+const bookingMinDate=()=>localDate(new Date())<BOOKING_START?BOOKING_START:localDate(new Date())
 
 export default function App(){
  const [path,setPath]=useState(window.location.pathname)
@@ -22,7 +24,7 @@ export default function App(){
 }
 function Booking(){
  const [services,setServices]=useState<Service[]>([]),[employees,setEmployees]=useState<Employee[]>([])
- const [serviceId,setServiceId]=useState(''),[employeeId,setEmployeeId]=useState(''),[date,setDate]=useState(localDate(new Date()))
+ const [serviceId,setServiceId]=useState(''),[employeeId,setEmployeeId]=useState(''),[date,setDate]=useState(bookingMinDate())
  const [slots,setSlots]=useState<Slot[]>([]),[slot,setSlot]=useState(''),[name,setName]=useState(''),[phone,setPhone]=useState('')
  const [receipt,setReceipt]=useState<Receipt|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const selectedService=services.find(s=>s.id===serviceId)
@@ -52,7 +54,7 @@ function Booking(){
  <form className="panel booking-panel" onSubmit={reserve}><div className="section-heading"><span>01</span><div><h2>Elegí tu servicio</h2><p>Servicios disponibles</p></div></div>
  <div className="service-list">{services.map(s=><button type="button" key={s.id} className={`service-option ${serviceId===s.id?'selected':''}`} onClick={()=>setServiceId(s.id)}><Scissors size={19}/><span><b>{s.name}</b><small>{s.duration_minutes} minutos</small></span><strong>{money(Number(s.price))}</strong></button>)}</div>
  <div className="section-heading"><span>02</span><div><h2>Fecha y horario</h2><p>Elegí un turno disponible</p></div></div>
- <label>Fecha<input type="date" min={localDate(new Date())} max={localDate(new Date(Date.now()+90*86400000))} value={date} onChange={e=>setDate(e.target.value)}/></label>
+ <label>Fecha<input type="date" min={bookingMinDate()} max={localDate(new Date(Date.now()+90*86400000))} value={date} onChange={e=>setDate(e.target.value)}/></label>
  <label>Barbero<select value={employeeId} onChange={e=>setEmployeeId(e.target.value)}>{employees.map(x=><option key={x.id} value={x.id}>{x.full_name}</option>)}</select></label>
  <div className="slots">{slots.length?slots.map(x=><button type="button" key={x.slot_start} className={slot===x.slot_start?'slot chosen':'slot'} onClick={()=>setSlot(x.slot_start)}>{new Date(x.slot_start).toLocaleTimeString('es-PY',{hour:'2-digit',minute:'2-digit'})}</button>):<p className="muted">No hay horarios disponibles para esta fecha.</p>}</div>
  <div className="section-heading"><span>03</span><div><h2>Tus datos</h2><p>Para confirmar tu reserva</p></div></div>
