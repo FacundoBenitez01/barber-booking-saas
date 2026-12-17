@@ -58,7 +58,7 @@ function Booking(){
  <div className="service-list">{services.map(s=><button type="button" key={s.id} className={`service-option ${serviceId===s.id?'selected':''}`} onClick={()=>setServiceId(s.id)}><Scissors size={19}/><span><b>{s.name}</b><small>{(date==='2026-12-24'||date==='2026-12-31')?60:s.duration_minutes} minutos</small></span><strong>{money(Number(s.price))}</strong></button>)}</div>
  <div className="section-heading"><span>02</span><div><h2>Fecha y horario</h2><p>Elegí un turno disponible</p></div></div>
  <label>Fecha<input type="date" min={bookingMinDate()} max={localDate(new Date(Date.now()+90*86400000))} value={date} onChange={e=>setDate(e.target.value)}/></label>
- <label>Barbero<select value={employeeId} onChange={e=>setEmployeeId(e.target.value)}>{employees.map(x=><option key={x.id} value={x.id}>{x.full_name}</option>)}</select></label>
+ <label>Barbero<div className="barber-fixed" aria-readonly="true">Maxi Servin</div></label>
  <div className="slots">{slots.length?slots.map(x=><button type="button" key={x.slot_start} className={slot===x.slot_start?'slot chosen':'slot'} onClick={()=>setSlot(x.slot_start)}>{new Date(x.slot_start).toLocaleTimeString('es-PY',{hour:'2-digit',minute:'2-digit'})}</button>):<p className="muted">No hay horarios disponibles para esta fecha.</p>}</div>
  <div className="section-heading"><span>03</span><div><h2>Tus datos</h2><p>Para confirmar tu reserva</p></div></div>
  <label>Nombre completo<input required minLength={2} value={name} onChange={e=>setName(e.target.value)} placeholder="Tu nombre"/></label>
